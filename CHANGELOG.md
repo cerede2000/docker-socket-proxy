@@ -2,10 +2,11 @@
 
 All notable changes are documented here. Release tags use semantic versioning.
 
-## Unreleased
+## 1.3.2 - 2026-12-13
 
 ### Security
 
+- Go moves to 1.27.5 (`golang:1.27.5-alpine3.25`), which closes the two standard library advisories that had kept every scheduled audit red since November: `GO-2026-6809` / `CVE-2026-111943` (HIGH), intermediate certificates no longer trusted were still accepted by `crypto/x509`, and `GO-2026-6859` / `CVE-2026-97054` (MEDIUM), an HTTP/1 server crash from a header race in `MaxBytesReader`. Both are reachable from this code: the first through the Docker client, the second through the proxy's own HTTP server. The grouped Dependabot bump stopped at 1.27.3, which fixes only the first.
 - The built image is scanned before it is published. Nothing audited the artefact until now — only the sources — which is how a toolchain left behind in the image stayed invisible to every gate until the registry reported it. Trivy reads the Go version recorded in the binary, so it judges what the image carries rather than what `go.mod` declares. Held at Go 1.27.1 the gate reports three high and five medium findings and refuses the build; at 1.27.2 it passes.
 - A weekly `Registry audit` scans the published images themselves, on both registries, for `latest` and for the newest released tag. An image ages without a commit touching it: the advisories of 2026-10-08 reached `latest` with no push, and a workflow that only runs on push cannot see that. Rebuilding on a schedule would not replace this scan — the image is `scratch` and its toolchain is pinned by digest, so rebuilding the same commit yields the same vulnerable image. What fixes it is raising the pin; this is what asks for it.
 
@@ -16,6 +17,7 @@ All notable changes are documented here. Release tags use semantic versioning.
 ### Changed
 
 - The Docker Hub repository description and README are synced on every release instead of being edited by hand.
+- `govulncheck` moves to 1.11.0 and Trivy to 0.77.0. `actions/setup-go` moves to 7.1.0, `docker/login-action` to 4.8.0, `github/codeql-action` to 4.39.6 and `sigstore/cosign-installer` to 4.1.4; the other actions were already on their latest release and now name their exact version next to the pinned commit.
 
 ## 1.3.1 - 2026-10-15
 
