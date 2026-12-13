@@ -99,14 +99,18 @@ jobs:
           echo "Notes extraites :"; cat release-notes.md
 
       # Un tag posé sur du rouge ne se rattrape pas : il est déjà public.
+      # Ce job est lui-même un contrôle de cette tête : il s'y verrait « en
+      # cours », et une tentative précédente ratée (secret absent, version
+      # refusée) y resterait « en échec ». Les contrôles « Release … » ne
+      # disent rien de la santé du code, ils sont donc écartés.
       - name: Require a green integration head
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/check-runs" \
-            --jq '.check_runs[] | "\(.name)|\(.status)|\(.conclusion // "-")"')"
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${sha}/check-runs?per_page=100" \
+            --jq '.check_runs[] | select(.name | startswith("Release ") | not) | "\(.name)|\(.status)|\(.conclusion // "-")"')"
           if [ -z "$runs" ]; then
             echo "aucun contrôle sur ${sha} : rien ne prouve que cette tête est saine" >&2
             exit 1

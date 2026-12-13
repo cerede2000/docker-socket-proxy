@@ -18,6 +18,7 @@ All notable changes are documented here. Release tags use semantic versioning.
 
 - The Docker Hub repository description and README are synced on every release instead of being edited by hand.
 - `govulncheck` moves to 1.11.0 and Trivy to 0.77.0. `actions/setup-go` moves to 7.1.0, `docker/login-action` to 4.8.0, `github/codeql-action` to 4.39.6 and `sigstore/cosign-installer` to 4.1.4; the other actions were already on their latest release and now name their exact version next to the pinned commit.
+- The `Release` workflow no longer refuses its own head: its green-head gate listed its own job as a check still in progress, and any earlier failed attempt as a failed check, so it could never pass. Checks named `Release …` are now left out of that gate.
 
 ## 1.3.1 - 2026-10-15
 
